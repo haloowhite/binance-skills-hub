@@ -116,16 +116,16 @@ https://www.binance.com/square/post/298177291743282
 
 ## Authentication
 
-This skill expects a preconfigured Shift secret slot named `square_open_api`.
+This skill requires Binance Square to be connected in Shift.
 
-Use `SHIFT_LOCAL_GATEWAY` as the base URL. Do not ask the user to paste or reveal the raw Binance Square API key inside the conversation. Do not call Binance directly and do not call a remote Shift host directly. Shift handles authentication for this request path.
+Use `SHIFT_LOCAL_GATEWAY` as the base URL. Do not ask the user to paste or reveal raw Binance Square credentials inside the conversation. Shift handles authentication for this request path.
 
 ---
 
 ## Agent Behavior
 
-1. **Check secret slot before API calls**: Verify that the Shift slot `square_open_api` is configured
-2. **Do not request raw API keys in chat**: If the slot is missing, tell the user to configure it in Shift dashboard
+1. **Check the Shift connection before API calls**: If Binance Square is not connected in Shift, tell the user to configure it in the Shift dashboard
+2. **Do not request raw credentials in chat**: Never ask the user to paste Binance API keys or other secret values into the conversation
 3. **Prompt for content if missing**: If user triggers posting but doesn't provide specific content, ask what they want to post
 4. **Optimize content before posting**:
    - Polish user's raw input for better readability
