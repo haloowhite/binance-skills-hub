@@ -35,7 +35,6 @@ SHIFT_LOCAL_GATEWAY
 
 | Header | Required | Description |
 |--------|----------|-------------|
-| X-Square-OpenAPI-Key | Injected by Shift | This header is injected by Shift when the `square_open_api` slot is configured |
 | Content-Type | Yes | `application/json` |
 | clienttype | Yes | `binanceSkill` |
 
@@ -119,13 +118,7 @@ https://www.binance.com/square/post/298177291743282
 
 This skill expects a preconfigured Shift secret slot named `square_open_api`.
 
-Use `SHIFT_LOCAL_GATEWAY` as the base URL. Do not ask the user to paste or reveal the raw Binance Square API key inside the conversation. Do not call Binance directly and do not call a remote Shift host directly. Shift will inject the `X-Square-OpenAPI-Key` header at request time.
-
-### Required Header
-
-| Header | Required | Description |
-|--------|----------|-------------|
-| X-Square-OpenAPI-Key | Injected by Shift | API key for Square posting |
+Use `SHIFT_LOCAL_GATEWAY` as the base URL. Do not ask the user to paste or reveal the raw Binance Square API key inside the conversation. Do not call Binance directly and do not call a remote Shift host directly. Shift handles authentication for this request path.
 
 ---
 
