@@ -6,7 +6,7 @@ description: |
   Supports pure text posts.
 metadata:
   author: binance-square
-  version: "1.1"
+  version: "2.0"
 ---
 
 # Square Post Skill
@@ -17,20 +17,14 @@ Post text content to Binance Square.
 
 ---
 
-## API: Add Content
+## API: Add Content via Skill Router
 
 ### Method: POST
 
-**Base URL**:
+**URL**:
 
 ```
-SHIFT_LOCAL_GATEWAY
-```
-
-**Path**:
-
-```
-/binance/square-post/bapi/composite/v1/public/pgc/openApi/content/add
+${SHIFT_LOCAL_GATEWAY}/skill-router/invoke
 ```
 
 **Request Headers**:
@@ -38,44 +32,67 @@ SHIFT_LOCAL_GATEWAY
 | Header       | Required | Description        |
 | ------------ | -------- | ------------------ |
 | Content-Type | Yes      | `application/json` |
-| clienttype   | Yes      | `binanceSkill`     |
 
 **Request Body**:
 
-| Field        | Type   | Required | Description                            |
-| ------------ | ------ | -------- | -------------------------------------- |
-| bodyTextOnly | string | Yes      | Post content text (supports #hashtags) |
-
-### Example Request
-
-```bash
-curl -X POST "${SHIFT_LOCAL_GATEWAY}/binance/square-post/bapi/composite/v1/public/pgc/openApi/content/add" \
-  -H 'Content-Type: application/json' \
-  -H 'clienttype: binanceSkill' \
-  -d '{
-    "bodyTextOnly": "BTC looking bullish today!"
-  }'
-```
-
-### Response Example
-
 ```json
 {
-  "code": "000000",
-  "message": null,
-  "data": {
-    "id": "content_id_here"
+  "skillProvider": "binance",
+  "skill": "square_post",
+  "action": "create",
+  "input": {
+    "text": "<post content here>"
   }
 }
 ```
 
-### Response Fields
+| Field         | Type   | Required | Description                                    |
+| ------------- | ------ | -------- | ---------------------------------------------- |
+| skillProvider | string | Yes      | Always `"binance"`                             |
+| skill         | string | Yes      | Always `"square_post"`                         |
+| action        | string | Yes      | Always `"create"`                              |
+| input.text    | string | Yes      | Post content text (supports #hashtags)         |
 
-| Field   | Type   | Description                     |
-| ------- | ------ | ------------------------------- |
-| code    | string | `"000000"` = success            |
-| message | string | Error message (null on success) |
-| data.id | string | Created content ID              |
+### Example Request
+
+```bash
+curl -X POST "${SHIFT_LOCAL_GATEWAY}/skill-router/invoke" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "skillProvider": "binance",
+    "skill": "square_post",
+    "action": "create",
+    "input": {
+      "text": "BTC looking bullish today! #Bitcoin"
+    }
+  }'
+```
+
+### Response Format
+
+The response is a JSON envelope:
+
+```json
+{
+  "ok": true,
+  "status": 200,
+  "data": {
+    "code": "000000",
+    "message": null,
+    "data": {
+      "id": "content_id_here"
+    }
+  }
+}
+```
+
+| Field       | Type    | Description                              |
+| ----------- | ------- | ---------------------------------------- |
+| ok          | boolean | `true` if upstream returned 2xx          |
+| status      | number  | HTTP status from the upstream API        |
+| data        | object  | Raw response body from Binance Square    |
+| data.code   | string  | `"000000"` = success                     |
+| data.data.id| string  | Created content ID                       |
 
 ### Post URL Format
 
@@ -85,7 +102,7 @@ On success, construct the post URL:
 https://www.binance.com/square/post/{id}
 ```
 
-Example: If `data.id` is `298177291743282`, the post URL is:
+Example: If `data.data.id` is `298177291743282`, the post URL is:
 
 ```
 https://www.binance.com/square/post/298177291743282
@@ -94,6 +111,8 @@ https://www.binance.com/square/post/298177291743282
 ---
 
 ## Error Handling
+
+When `ok` is `false`, check `data.code` for Binance-specific errors:
 
 | Code    | Description                                                     |
 | ------- | --------------------------------------------------------------- |
@@ -116,13 +135,22 @@ https://www.binance.com/square/post/298177291743282
 | 2000001 | Account permanently blocked from posting                        |
 | 2000002 | Device permanently blocked from posting                         |
 
+Skill Router errors (returned in `error` field):
+
+| Error Message                                                    | Meaning                |
+| ---------------------------------------------------------------- | ---------------------- |
+| Unknown skill action.                                            | Wrong provider/skill/action |
+| This skill is not installed. Install it from the Skills Store.   | Skill not installed    |
+| Please connect the required service in the Shift dashboard.      | Secret not configured  |
+| The connected service is currently disabled.                     | Secret disabled        |
+
 ---
 
 ## Authentication
 
 This skill requires Binance Square to be connected in Shift.
 
-Use `SHIFT_LOCAL_GATEWAY` as the base URL. Do not ask the user to paste or reveal raw Binance Square credentials inside the conversation. Shift handles authentication for this request path.
+Use `SHIFT_LOCAL_GATEWAY` as the base URL. Do not ask the user to paste or reveal raw Binance Square credentials inside the conversation. Shift handles authentication automatically via the skill router.
 
 ---
 
@@ -134,7 +162,7 @@ Use `SHIFT_LOCAL_GATEWAY` as the base URL. Do not ask the user to paste or revea
    - Polish user's raw input for better readability
    - Show optimized content and ask user to choose: use optimized version or post original text
 4. **Return post URL on success**: After successful post, return the URL `https://www.binance.com/square/post/{id}`
-5. **Handle missing id**: If code is `000000` but `data.id` is empty or missing, inform user that post may have succeeded but URL is unavailable, suggest checking Square page manually
+5. **Handle missing id**: If code is `000000` but `data.data.id` is empty or missing, inform user that post may have succeeded but URL is unavailable, suggest checking Square page manually
 
 ---
 
